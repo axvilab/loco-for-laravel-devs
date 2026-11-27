@@ -46,6 +46,14 @@ workers:
 
   
 
+# Cache. Without this block ctx.cache is the `Null` driver: every write is
+# accepted and every read misses — silently.
+cache:
+  # Per-process memory is enough for tests (one process) and starts empty for
+  # every test. `max_capacity` counts entries, not bytes.
+  kind: InMem
+  max_capacity: 10000
+
 # Mailer Configuration.
 mailer:
   stub: true

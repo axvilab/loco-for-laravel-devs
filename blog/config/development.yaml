@@ -69,6 +69,15 @@ queue:
 
   
 
+# Cache. Without this block ctx.cache is the `Null` driver: every write is
+# accepted and every read misses — silently.
+cache:
+  # A `loco_cache` table in the app database, shared by the web server, the
+  # worker and the scheduler: a post the worker re-renders drops the cached
+  # pages everywhere at once. Laravel's `CACHE_STORE=database`. Loco creates
+  # the table itself; expired rows are swept as new ones are written.
+  kind: Database
+
 # Mailer Configuration.
 mailer:
   # Sending mail in development needs something listening on the port below.
