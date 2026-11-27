@@ -139,3 +139,15 @@ auth:
 storage:
   kind: Local
   path: assets/static
+
+# App-specific settings (typed in src/data/settings.rs)
+settings:
+  base_url: http://localhost:5150
+
+# Notifications (src/notifiers/). Every delivery is its own job on the queue,
+# retried on failure: 10 s, 20 s, 40 s... apart, up to 5 times (the defaults,
+# written out). Retries need the persistent queue (`workers.mode:
+# BackgroundQueue`); in other modes a delivery is tried once.
+notifications:
+  max_retries: 5
+  retry_backoff_secs: 10

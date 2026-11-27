@@ -111,3 +111,12 @@ auth:
     # An idle session ends after a day; "Remember me" brings it back for 30.
     ttl: 86400
     remember_for: 2592000
+
+# App-specific settings (typed in src/data/settings.rs)
+settings:
+  base_url: http://localhost:5150
+
+# Notifications are recorded, not sent: read them with
+# `loco_rs::notifications::testing::deliveries(&ctx)`.
+notifications:
+  stub: true
