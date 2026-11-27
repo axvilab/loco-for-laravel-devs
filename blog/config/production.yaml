@@ -39,6 +39,11 @@ server:
   host: <%= get_env(name="HOST") %>
   # Out of the box middleware configuration. to disable middleware you can changed the `enable` field to `false` of comment the middleware block
   middlewares:
+    # Request body cap (default 2mb). Covers may be up to 4 MB + form overhead.
+    # Writing the key flips its default to disabled — keep `enable: true`.
+    limit_payload:
+      enable: true
+      body_limit: 5mb
     static:
       enable: true
       must_exist: true
@@ -131,3 +136,18 @@ auth:
     remember_for: 2592000
     # HTTPS only. Without it Loco decides from `server.host`.
     secure: true
+
+# File storage (`ctx.storage`), Laravel's `config/filesystems.php`. Keys like
+# `uploads/covers/x.png` land in `assets/static/uploads/covers/x.png`, which the
+# `static` middleware serves at `/static/uploads/covers/x.png`.
+storage:
+  kind: Local
+  path: assets/static
+  # For S3, R2 or MinIO: enable the `storage_aws_s3` feature and use
+  #   kind: Aws
+  #   bucket: blog-uploads
+  #   region: auto
+  #   endpoint: https://<account>.r2.cloudflarestorage.com
+  # Keys come from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY when left out.
+  # (No get_env tags in this comment: Loco expands them even in comments,
+  # and a required variable would then stop the app from booting.)

@@ -7,6 +7,7 @@ use loco_rs::{
     controller::AppRoutes,
     db::{self, truncate_table},
     environment::Environment,
+    storage::{self, drivers},
     task::Tasks,
     Result,
 };
@@ -44,6 +45,20 @@ impl Hooks for App {
         config: Config,
     ) -> Result<BootResult> {
         create_app::<Self, Migrator>(mode, environment, config).await
+    }
+
+    /// Storage comes from the `storage:` block in `config/<env>.yaml` (local
+    /// disk under `assets/static` in development and production). Tests swap
+    /// it for an in-memory driver, Laravel's `Storage::fake()`: nothing
+    /// touches the disk, nothing to clean up.
+    async fn after_context(ctx: AppContext) -> Result<AppContext> {
+        if ctx.environment != Environment::Test {
+            return Ok(ctx);
+        }
+        Ok(ctx
+            .into_builder()
+            .storage(storage::Storage::single(drivers::mem::new()).into())
+            .build())
     }
 
     async fn initializers(_ctx: &AppContext) -> Result<Vec<Box<dyn Initializer>>> {
