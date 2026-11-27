@@ -1,0 +1,10 @@
+---
+source: tests/requests/snapshots.rs
+expression: email
+---
+{
+  "from": "Loco Blog <noreply@localhost>",
+  "html": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Snapshot &lt;post&gt; &amp; co</title>\n    <style>\n        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }\n        .container { max-width: 600px; margin: 0 auto; padding: 20px; }\n        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; color: #666; font-size: 12px; }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h1>Snapshot &lt;post&gt; &amp; co</h1>\n        <p><em>1 min read</em></p>\n        <p>Intro with bold, code and a link. A heading A footnote.</p>\n        <p><a href=\"http://localhost:5150/posts/snapshot-post-co\">Read the post &rarr;</a></p>\n        <div class=\"footer\">\n            You get this because you subscribed to Loco Blog.\n            <a href=\"http://localhost:5150/unsubscribe/00000000-0000-0000-0000-000000000000\">Unsubscribe</a>.\n        </div>\n    </div>\n</body>\n</html>\n",
+  "subject": "New post: Snapshot <post> & co",
+  "text": "Snapshot <post> & co\n(1 min read)\n\nIntro with bold, code and a link. A heading A footnote.\n\nRead it: http://localhost:5150/posts/snapshot-post-co\n\n--\nUnsubscribe: http://localhost:5150/unsubscribe/00000000-0000-0000-0000-000000000000\n"
+}

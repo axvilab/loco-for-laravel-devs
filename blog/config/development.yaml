@@ -179,3 +179,7 @@ settings:
 notifications:
   max_retries: 5
   retry_backoff_secs: 10
+  # Sender for notification emails. Loco's default is
+  # `System <system@example.com>` (`mailer::DEFAULT_FROM_SENDER`).
+  email:
+    from: "Loco Blog <noreply@localhost>"

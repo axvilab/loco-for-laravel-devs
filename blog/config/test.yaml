@@ -128,3 +128,5 @@ settings:
 # `loco_rs::notifications::testing::deliveries(&ctx)`.
 notifications:
   stub: true
+  email:
+    from: "Loco Blog <noreply@localhost>"
