@@ -95,3 +95,14 @@ auth:
     secret: ZRm6PVLDOtlWEN8qL5tN
     # Token expiration time in seconds
     expiration: 604800 # 7 days
+  # Browser login (POST /login). The JSON API keeps using JWT above.
+  session:
+    # Signs the session cookie. 32+ random characters.
+    secret: test-session-secret-0123456789abcdef
+    # Sessions live in the `loco_sessions` table, so logout really ends them.
+    store: database
+    # Where `CurrentUser` sends a signed-out browser (`?return_to=<path>`).
+    sign_in_path: /login
+    # An idle session ends after a day; "Remember me" brings it back for 30.
+    ttl: 86400
+    remember_for: 2592000

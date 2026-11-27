@@ -1,6 +1,10 @@
 use async_trait::async_trait;
 use chrono::{offset::Local, Duration};
-use loco_rs::{auth::jwt, hash, prelude::*};
+use loco_rs::{
+    auth::{jwt, session},
+    hash,
+    prelude::*,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use uuid::Uuid;
@@ -70,7 +74,42 @@ impl Authenticable for Model {
     }
 }
 
+/// How `Session`/`CurrentUser` find the logged-in user: the session stores
+/// the user's `pid` (a UUID, not the sequential `id`).
+#[async_trait]
+impl session::SessionUser for Model {
+    async fn find_by_session_id(ctx: &AppContext, id: &str) -> Result<Option<Self>> {
+        match Self::find_by_pid(&ctx.db, id).await {
+            Ok(user) => Ok(Some(user)),
+            // a deleted user or a malformed id: treat as signed out
+            Err(ModelError::EntityNotFound | ModelError::Any(_)) => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
+}
+
 impl Model {
+    /// Email + password check for the HTML login form.
+    /// Same error for "no such user" and "wrong password" (no user enumeration).
+    ///
+    /// # Errors
+    /// `ModelError::Message("invalid credentials")`
+    pub async fn authenticate(
+        db: &DatabaseConnection,
+        email: &str,
+        password: &str,
+    ) -> ModelResult<Self> {
+        let invalid = || ModelError::Message("invalid credentials".to_string());
+        let user = Self::find_by_email(db, email.trim())
+            .await
+            .map_err(|_| invalid())?;
+        if user.verify_password(password) {
+            Ok(user)
+        } else {
+            Err(invalid())
+        }
+    }
+
     /// finds a user by the provided email
     ///
     /// # Errors
