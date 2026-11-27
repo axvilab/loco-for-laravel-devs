@@ -62,6 +62,9 @@ impl BackgroundWorker<WorkerArgs> for Worker {
         };
 
         let post = post.refresh_derived(db).await?;
+        // body_html / reading time changed: drop the cached pages. The cache
+        // is in the database, so this reaches the web server too.
+        crate::views::page_cache::invalidate(&self.ctx.cache).await;
         tracing::info!(
             post_id = post.id,
             minutes = post.reading_minutes,
