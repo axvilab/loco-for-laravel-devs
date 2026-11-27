@@ -13,7 +13,22 @@ use crate::{
     controllers::session::CurrentUser,
     models::posts::{self, field_error, PostParams},
     views,
+    workers::process_post,
 };
+
+/// Background: render the HTML cache, reading time, notify subscribers.
+/// The HTTP response doesn't wait for any of it.
+async fn enqueue_processing(ctx: &AppContext, post: &posts::Model) -> Result<()> {
+    // Saving a post three times in a row queues one job, not three
+    // (Laravel's `ShouldBeUnique`). The key is free again once the job starts.
+    process_post::Worker::perform_later_unique(
+        ctx,
+        process_post::WorkerArgs { post_id: post.id },
+        format!("post:{}", post.id),
+    )
+    .await?;
+    Ok(())
+}
 
 /// Session key of the one-time "Saved …" message.
 const FLASH_KEY: &str = "flash";
@@ -186,6 +201,7 @@ pub async fn create(
     };
     match posts::Model::create(&ctx.db, &params).await {
         Ok(post) => {
+            enqueue_processing(&ctx, &post).await?;
             let message = format!("Created “{}”.", post.title);
             redirect_with_flash(session, &headers, "/admin", &message)
         }
@@ -238,6 +254,7 @@ pub async fn update(
         .await
     {
         Ok(post) => {
+            enqueue_processing(&ctx, &post).await?;
             let message = format!("Saved “{}”.", post.title);
             redirect_with_flash(session, &headers, "/admin", &message)
         }
@@ -285,6 +302,7 @@ pub async fn toggle_publish(
     } else {
         post.into_active_model().publish(&ctx.db).await?
     };
+    enqueue_processing(&ctx, &post).await?;
     let message = if post.published_at.is_some() {
         format!("Published “{}”.", post.title)
     } else {
