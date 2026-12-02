@@ -52,9 +52,3 @@ Version 1.0 of the book was written on Loco 1.2.0. Its code is kept under the ta
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-## Українською
-
-Повний блог на Loco, зібраний крок за кроком. Це код до книги **«Loco для Laravel-розробника»** (Vitaly Ax). Кожен розділ книги відповідає тегу з таблиці вище: `git checkout step-04-tags` повертає проєкт рівно у стан кінця розділу. Кожен тег збирається і проходить тести. Перевірка в Docker: `./scripts/check.sh`.
-
-Це код для версії 1.1 книги (Loco 1.3). Код версії 1.0 (Loco 1.2) лишився під тегами `v1.0-step-01-new` … `v1.0-step-13-deploy`.
