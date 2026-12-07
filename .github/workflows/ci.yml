@@ -1,0 +1,54 @@
+name: CI
+
+# The book's code at main and at every chapter tag builds and passes its tests.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    outputs:
+      refs: ${{ steps.refs.outputs.refs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: refs
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo 'refs=["${{ github.sha }}"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "refs=$( (echo main; git tag --list 'step-*'; git tag --list 'v*') | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: refs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJson(needs.refs.outputs.refs) }}
+    defaults:
+      run:
+        working-directory: blog
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: blog
+          key: ${{ matrix.ref }}
+      - run: cargo test
