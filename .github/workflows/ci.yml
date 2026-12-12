@@ -14,6 +14,10 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # No debug info: test binaries link much faster without it, and a failing test still names
+  # its file and line.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
 
 jobs:
   refs:
@@ -21,7 +25,7 @@ jobs:
     outputs:
       refs: ${{ steps.refs.outputs.refs }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - id: refs
@@ -43,7 +47,7 @@ jobs:
       run:
         working-directory: blog
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ matrix.ref }}
       - uses: dtolnay/rust-toolchain@stable
