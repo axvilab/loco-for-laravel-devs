@@ -43,11 +43,16 @@ Catch up to any chapter with `git checkout step-06-admin` (any tag from the tabl
 
 `./scripts/check.sh` runs clippy and the tests in Docker (no Rust on the host), then starts the production stack and checks that it answers. Pass tags to check them too: `./scripts/check.sh main step-06-admin`.
 
-Versions: Loco 1.3.1, SeaORM 2.0, Tera 2, Axum 0.8, Rust 1.97. This is the code for version 1.1 of the book, which was moved to Loco 1.3.
+Versions: Loco 1.4.0, SeaORM 2.0, Tera 2, Axum 0.8, Rust 1.97. This is the code for version 1.2 of the book.
 
-### Book 1.0 (Loco 1.2)
+### Earlier versions of the book
 
-Version 1.0 of the book was written on Loco 1.2.0. Its code is kept under the tags `v1.0-step-01-new` … `v1.0-step-13-deploy`. If you're reading 1.0, either use those tags or grab the free 1.1 update from your Leanpub library.
+| Book | Loco | Tags |
+|---|---|---|
+| 1.1 | 1.3 | `v1.1-step-01-new` … `v1.1-step-13-deploy` |
+| 1.0 | 1.2 | `v1.0-step-01-new` … `v1.0-step-13-deploy` |
+
+The current version is a free update in your Leanpub library.
 
 ## License
 
